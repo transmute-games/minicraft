@@ -2,7 +2,6 @@
 
 ![Minicraft](https://minicraftplus.github.io/Minicraft_logo.png)
 
-[![CI](https://github.com/transmute-games/minicraft/actions/workflows/ci.yml/badge.svg)](https://github.com/transmute-games/minicraft/actions/workflows/ci.yml)
 [![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)](https://adoptium.net/)
 [![Gradle](https://img.shields.io/badge/Gradle-8-02303A?logo=gradle&logoColor=white)](https://gradle.org/)
 [![Flox](https://img.shields.io/badge/Flox-dev_env-7C3AED)](https://flox.dev/)

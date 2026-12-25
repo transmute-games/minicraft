@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Validate Mermaid fences in docs / README / AGENTS.
 # Always runs a structural syntax check. Optionally renders with mmdc when a
-# Chrome/Chromium binary is available (CI on Linux).
+# Chrome/Chromium binary is available (the minicraft-ci image has one).
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -60,7 +60,7 @@ if errors:
 print(f"check-mermaid: syntax OK ({total} diagram(s))")
 PY
 
-# Optional render pass (Linux CI with Chromium).
+# Optional render pass (the minicraft-ci image with Chromium).
 chrome=""
 for candidate in chromium chromium-browser google-chrome google-chrome-stable; do
   if command -v "$candidate" >/dev/null 2>&1; then

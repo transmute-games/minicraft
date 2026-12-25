@@ -1,47 +1,58 @@
 # CI
 
-GitHub Actions workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+Minicraft has no hosted CI. The merge gate runs locally in a Docker container: [`scripts/ci-local.sh`](../scripts/ci-local.sh), built into an image from [`docker/ci/Dockerfile`](../docker/ci/Dockerfile).
 
-Runs on Blacksmith Ubuntu runners. Jobs are split so docs failures do not hide Java failures. Every job enters the [Flox](https://flox.dev/) environment so CI matches local tooling.
+## Run the gate
 
-```mermaid
-flowchart TB
-  subgraph docs [docs]
-    mdlint[markdownlint-cli2]
-    mermaid[check-mermaid.sh]
-  end
-  subgraph quality [quality]
-    spotless[spotlessCheck]
-    dead[deadCodeCheck]
-  end
-  subgraph test [test]
-    pub[publish transmute-core]
-    junit[gradle test]
-    headless[verifyHeadless]
-  end
-  checkout[checkout + flox] --> docs
-  checkout --> quality
-  checkout --> test
-  pub --> junit
-  pub --> headless
+Needs a running Docker engine. The first image build takes several minutes.
+
+```bash
+docker build -t minicraft-ci:local docker/ci
+docker run --rm -v "$PWD":/src:ro -v minicraft-ci-gradle:/root/.gradle \
+  minicraft-ci:local bash /src/scripts/ci-local.sh
 ```
 
-## Jobs
+Rebuild the image after changing `docker/ci/Dockerfile`. The `minicraft-ci-gradle` volume keeps Gradle downloads between runs; `docker volume rm minicraft-ci-gradle` starts cold.
 
-| Job | What |
-|-----|------|
-| `docs` | `markdownlint-cli2` + `scripts/check-mermaid.sh` (syntax always; `mmdc` render when Chromium is on `PATH`) |
-| `quality` | Spotless + dead-code checks inside Flox |
-| `test` | Publish Java transmute-core (`:transmute-core`) to mavenLocal, then Gradle tests + headless smoke inside Flox |
+The source is mounted read-only and copied into the container, so build output stays out of your working tree. The exit status is nonzero when any stage fails.
+
+```mermaid
+flowchart LR
+  build[docker build] --> run[docker run]
+  run --> docs[docs stage]
+  run --> publish[publish transmute-core]
+  publish --> quality[quality stage]
+  publish --> test[test stage]
+```
+
+## Stages
+
+Each stage runs even when an earlier one fails, so a docs failure does not hide a Java failure.
+
+| Hosted job (removed) | Local stage | What runs |
+|-----|-----|-----|
+| `docs` | `docs (markdown + mermaid)` | `markdownlint-cli2`, then `scripts/check-mermaid.sh` (syntax, then the Chromium render pass) |
+| `test` | `publish transmute-core` | Clones `transmute-core` from its default branch and runs `:transmute-core:publishToMavenLocal`; quality and test need it |
+| `quality` | `quality (format + dead code)` | `./gradlew spotlessCheck deadCodeCheck --no-daemon` |
+| `test` | `test (junit + headless)` | `./gradlew test :client:verifyHeadless --no-daemon` |
 
 ## Mermaid validation
 
 `scripts/check-mermaid.sh`:
 
 1. **Syntax** — extracts `mermaid` fenced blocks from `README.md`, `AGENTS.md`, and `docs/**/*.md`; checks diagram type and balanced brackets.
-2. **Render** (optional) — if Chromium/`google-chrome` and `mmdc` are available, renders each diagram to SVG. CI installs Chromium so this path runs on Linux; macOS Flox skips render when Chrome is absent.
+2. **Render** — the image includes Chromium and `mmdc`, so each diagram is rendered to SVG. Outside the image, the render pass runs only when Chromium and `mmdc` are on `PATH`; otherwise it is skipped.
+
+## What the move changed
+
+- **Nothing runs automatically.** Pushes and pull requests no longer start checks. Someone runs the gate before merging, and GitHub shows no check result on the pull request.
+- **Different base system.** The container is Debian bookworm on `node:22-bookworm`, not Ubuntu 24.04 on Blacksmith runners.
+- **Tool versions are pinned separately.** The image pins markdownlint-cli2 0.23.2 and mermaid-cli 11.17.0 to the Flox lock versions. Its JDK is Debian's OpenJDK 17, not Temurin 17.0.20. The jobs no longer run inside Flox; Flox still provides the developer environment.
+- **transmute-core is not pinned.** The publish stage clones its default branch, as the hosted job did.
 
 ## Local parity
+
+Individual commands, outside the container, after `flox activate`:
 
 ```bash
 flox activate -- bash -lc 'markdownlint-cli2 && ./scripts/check-mermaid.sh'

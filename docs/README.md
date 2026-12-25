@@ -9,6 +9,6 @@ User-facing docs for **minicraft** (transmute-games).
 | [Development](development.md) | Day-to-day engineering workflow |
 | [Multiplayer](multiplayer.md) | LAN protocol and session model |
 | [Testing](testing.md) | Headless verify and playtests |
-| [CI](ci.md) | Continuous integration gates |
+| [CI](ci.md) | Local merge gate in Docker |
 
 Start with [getting started](getting-started.md) if you are new to the repo.

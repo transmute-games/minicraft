@@ -38,6 +38,10 @@ pre-commit run --all-files
 - PMD unused-code on Transmute-authored packages
 - Empty top-level type stub scan (`scripts/check-empty-types.sh`)
 
+## Merge gate
+
+Minicraft has no hosted CI. Before a merge, run the local gate in Docker: see [CI](ci.md).
+
 ## Docs quality
 
 ```bash
