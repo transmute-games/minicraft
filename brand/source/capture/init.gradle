@@ -1,0 +1,11 @@
+// Run with: ./gradlew -I brand/source/capture/init.gradle :client:printCp
+// Writes the client's test runtime classpath to $MINICRAFT_CAPTURE_DIR/cp.txt (default build/capture).
+def captureDir = System.getenv('MINICRAFT_CAPTURE_DIR') ?: "${System.getProperty('user.dir')}/build/capture"
+allprojects {
+  tasks.withType(Test).configureEach { jvmArgs '-Djava.awt.headless=true', "-Duser.home=${captureDir}/home" }
+  tasks.withType(JavaExec).configureEach { jvmArgs '-Djava.awt.headless=true', "-Duser.home=${captureDir}/home" }
+}
+gradle.projectsEvaluated {
+  def c = gradle.rootProject.project(':client')
+  c.tasks.register('printCp') { dependsOn c.tasks.named('classes'); doLast { new File(captureDir).mkdirs(); new File(captureDir, 'cp.txt').text = c.sourceSets.test.runtimeClasspath.asPath } }
+}
