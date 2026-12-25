@@ -27,7 +27,7 @@ flox activate # JDK 17 + docs/dev tools
 
 ```bash
 ./gradlew :server:run --args='--port 4225'
-./gradlew spotlessCheck deadCodeCheck test :client:verifyHeadless
+bellows verify --repository transmute-games/minicraft --base origin/master --profile local
 ```
 
 ## Modules

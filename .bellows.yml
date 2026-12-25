@@ -1,0 +1,17 @@
+# Minicraft's merge check, run locally with Bellows (https://github.com/cinderwood-labs/bellows).
+# The check builds the minicraft-ci image from docker/ci and runs scripts/ci-local.sh in it.
+# There are no hosted workflows. See docs/ci.md.
+# Before each push, after committing:
+#   bellows verify --repository transmute-games/minicraft --base origin/master --profile local
+# The Docker CLI comes from Docker Desktop on the host; the Flox environment adds no packages.
+version: 1
+
+secrets:
+  mode: none
+
+profiles:
+  local:
+    executor: flox
+    checks:
+      gate:
+        argv: [bash, -c, 'docker build -t minicraft-ci:local docker/ci && docker run --rm -v "$PWD":/src:ro -v minicraft-ci-gradle:/root/.gradle minicraft-ci:local bash /src/scripts/ci-local.sh']

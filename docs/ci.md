@@ -1,10 +1,16 @@
 # CI
 
-Minicraft has no hosted CI. The merge gate runs locally in a Docker container: [`scripts/ci-local.sh`](../scripts/ci-local.sh), built into an image from [`docker/ci/Dockerfile`](../docker/ci/Dockerfile).
+Minicraft has no hosted CI. The merge gate runs locally in a Docker container: [`scripts/ci-local.sh`](../scripts/ci-local.sh), built into an image from [`docker/ci/Dockerfile`](../docker/ci/Dockerfile). Bellows runs it as the merge check, from the profile in [`.bellows.yml`](../.bellows.yml).
 
 ## Run the gate
 
-Needs a running Docker engine. The first image build takes several minutes.
+Needs a running Docker engine and the `bellows` command. The first image build takes several minutes.
+
+```bash
+bellows verify --repository transmute-games/minicraft --base origin/master --profile local
+```
+
+Bellows verifies the committed `HEAD` against `origin/master`. Its `gate` check builds the image and runs the container below; the check fails when the container exits nonzero.
 
 ```bash
 docker build -t minicraft-ci:local docker/ci
