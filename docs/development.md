@@ -40,7 +40,7 @@ pre-commit run --all-files
 
 ## Merge gate
 
-Minicraft has no hosted CI. Before a merge, run the local gate in Docker: see [CI](ci.md).
+Minicraft has no hosted CI. Before a merge, run the Bellows merge check, which runs the local gate in Docker: see [CI](ci.md).
 
 ## Docs quality
 
