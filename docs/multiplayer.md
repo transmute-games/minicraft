@@ -24,12 +24,12 @@ sequenceDiagram
   participant C as GameClient
   participant S as GameServer
   C->>S: LOGIN name
-  S-->>C: INIT id;x;y
+  S-->>C: INIT id,x,y
   S-->>C: TILE snapshots
-  C->>S: MOVE x;y
-  S-->>C: MOVE id;x;y
-  C->>S: TILE tx;ty
-  S-->>C: TILE tx;ty;0
+  C->>S: MOVE x,y
+  S-->>C: MOVE id,x,y
+  C->>S: TILE tx,ty
+  S-->>C: TILE tx,ty,0
   C->>S: PICKUP / CHESTIN / CHESTOUT
   C->>S: DISCONNECT
   S-->>C: REMOVE id
