@@ -13,3 +13,5 @@ _online_stash/
 local.properties
 client/logs/
 logs/
+# Many personal ignore files skip *.jar; without this file ./gradlew cannot start.
+!gradle/wrapper/gradle-wrapper.jar
