@@ -28,6 +28,8 @@ flox activate -- ./gradlew spotlessCheck deadCodeCheck test :client:verifyHeadle
 flox activate -- bash -lc 'markdownlint-cli2 && ./scripts/check-mermaid.sh'
 ```
 
+The merge gate is local: `docker run ... minicraft-ci:local bash /src/scripts/ci-local.sh`, see [docs/ci.md](docs/ci.md). Minicraft has no hosted CI.
+
 ## Baseline
 
 Adapted from Minicraft+ `2.3.0-dev` (not unstable `main` infdev).

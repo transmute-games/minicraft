@@ -56,17 +56,17 @@ flowchart TB
 
 ```mermaid
 sequenceDiagram
-  participant Loop as TransmuteCore
+  participant Runner as TransmuteCore
   participant Game as MinicraftGame
   participant Bridge as InputBridge
   participant Updater as Updater
   participant Renderer as Renderer
   participant Ctx as Context
-  Loop->>Game: update(delta)
+  Runner->>Game: update(delta)
   Game->>Bridge: syncFromTransmute
   Bridge->>Updater: inject keys + tick input
   Game->>Updater: tick (fixed 60 Hz)
-  Loop->>Game: render
+  Runner->>Game: render
   Game->>Renderer: renderFrame
   Renderer-->>Game: INT_RGB buffer
   Game->>Ctx: copy ARGB pixels
