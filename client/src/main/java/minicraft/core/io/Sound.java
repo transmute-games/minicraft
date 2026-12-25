@@ -28,7 +28,10 @@ public class Sound {
   private static final LinkedList<AudioPointer> pointers = new LinkedList<>();
   private static final AudioFormat STANDARD_FORMAT = new AudioFormat(44100, 16, 2, true, true);
   private static final int MAX_BUFFER_SIZE = 4096;
+
+  /** Null when the system has no audio mixer; {@link #tick()} then drops queued sounds. */
   private static final SourceDataLine dataLine;
+
   private static final int internalBufferSize;
 
   /*
@@ -36,15 +39,21 @@ public class Sound {
    */
 
   static {
+    SourceDataLine line = null;
+    int bufferSize = 0;
     try {
-      dataLine = AudioSystem.getSourceDataLine(STANDARD_FORMAT);
-      dataLine.open();
+      line = AudioSystem.getSourceDataLine(STANDARD_FORMAT);
+      line.open();
       // Assume DirectAudioDevice is used
-      internalBufferSize =
-          ((int) (STANDARD_FORMAT.getFrameRate() / 2)) * STANDARD_FORMAT.getFrameSize();
+      bufferSize = ((int) (STANDARD_FORMAT.getFrameRate() / 2)) * STANDARD_FORMAT.getFrameSize();
     } catch (LineUnavailableException e) {
       throw new RuntimeException(e);
+    } catch (IllegalArgumentException e) {
+      // The system has no audio mixer, as on a headless Linux machine. Sounds stay silent.
+      line = null;
     }
+    dataLine = line;
+    internalBufferSize = bufferSize;
   }
 
   private final short[] raw;
@@ -168,6 +177,10 @@ public class Sound {
   }
 
   public static void tick() {
+    if (dataLine == null) {
+      pointers.clear();
+      return;
+    }
     dataLine.start();
     // internalBufferSize - dataLine.available() == used buffer
     // Proceed data and then buffer into the data line.
